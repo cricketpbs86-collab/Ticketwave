@@ -1,0 +1,259 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>TicketWave - Experience Events Like Never Before</title>
+  <meta name="description" content="Premium online ticket booking platform for concerts, festivals, sports, and more. Book your tickets with TicketWave.">
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+  
+  <!-- Fonts & Libraries -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- GSAP & Three.js for animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+</head>
+<body>
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <i class="fas fa-ticket-alt"></i>
+        <span>TicketWave</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="events.html">Events</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <div class="auth-buttons" id="authButtons">
+          <button class="btn-login" onclick="window.location.href='login.html'">Login</button>
+          <button class="btn-signup" onclick="window.location.href='signup.html'">Sign Up</button>
+        </div>
+        <div class="user-menu" id="userMenu" style="display: none;">
+          <img class="user-avatar" id="userAvatar" src="" alt="">
+          <div class="user-dropdown">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="my-tickets.html">My Tickets</a>
+            <a href="#" id="logoutBtn">Logout</a>
+          </div>
+        </div>
+        <button class="theme-toggle" id="themeToggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+      <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section with Animated Background -->
+  <section class="hero">
+    <div id="particles-js" class="particles-bg"></div>
+    <div class="hero-content">
+      <h1 class="glitch-text" data-text="Experience Events Like Never Before">Experience Events Like Never Before</h1>
+      <p class="hero-subtitle">Book tickets for concerts, festivals, sports & more — all in one place</p>
+      <div class="hero-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search events, artists, venues...">
+        <button id="searchBtn">Find Tickets</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number" data-target="50000">0</span>
+          <span class="stat-label">Happy Customers</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number" data-target="1000">0</span>
+          <span class="stat-label">Live Events</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number" data-target="100">0</span>
+          <span class="stat-label">Cities</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll to explore</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- Event Categories -->
+  <section class="categories">
+    <div class="container">
+      <h2 class="section-title">Browse by <span class="gradient-text">Category</span></h2>
+      <div class="categories-grid">
+        <div class="category-card" data-category="concert">
+          <i class="fas fa-music"></i>
+          <span>Concerts</span>
+        </div>
+        <div class="category-card" data-category="dj-party">
+          <i class="fas fa-headphones"></i>
+          <span>DJ Parties</span>
+        </div>
+        <div class="category-card" data-category="cricket">
+          <i class="fas fa-baseball-ball"></i>
+          <span>Cricket</span>
+        </div>
+        <div class="category-card" data-category="movie">
+          <i class="fas fa-film"></i>
+          <span>Movies</span>
+        </div>
+        <div class="category-card" data-category="festival">
+          <i class="fas fa-tree"></i>
+          <span>Festivals</span>
+        </div>
+        <div class="category-card" data-category="seminar">
+          <i class="fas fa-chalkboard-user"></i>
+          <span>Seminars</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Events Carousel -->
+  <section class="trending-events">
+    <div class="container">
+      <h2 class="section-title">🔥 Trending <span class="gradient-text">Now</span></h2>
+      <div class="swiper trending-swiper">
+        <div class="swiper-wrapper" id="trendingEvents">
+          <!-- Dynamic content -->
+        </div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Upcoming Events -->
+  <section class="upcoming-events">
+    <div class="container">
+      <h2 class="section-title">📅 Upcoming <span class="gradient-text">Events</span></h2>
+      <div class="events-grid" id="upcomingEvents">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Concerts -->
+  <section class="featured-concerts">
+    <div class="container">
+      <h2 class="section-title">🎸 Featured <span class="gradient-text">Concerts</span></h2>
+      <div class="featured-grid" id="featuredEvents">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <div class="container">
+      <h2 class="section-title">What <span class="gradient-text">Fans Say</span></h2>
+      <div class="testimonials-slider">
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p>"TicketWave made booking for the concert super easy. The seat selection UI is amazing!"</p>
+          <div class="testimonial-author">
+            <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="">
+            <div>
+              <h4>Sarah Johnson</h4>
+              <span>Concert Lover</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p>"Best platform for event tickets. The QR code system is seamless and fast."</p>
+          <div class="testimonial-author">
+            <img src="https://randomuser.me/api/portraits/men/2.jpg" alt="">
+            <div>
+              <h4>Michael Chen</h4>
+              <span>Festival Goer</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p>"Love the futuristic UI and real-time seat availability. Will definitely use again!"</p>
+          <div class="testimonial-author">
+            <img src="https://randomuser.me/api/portraits/women/3.jpg" alt="">
+            <div>
+              <h4>Emma Rodriguez</h4>
+              <span>Sports Fan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="newsletter">
+    <div class="container">
+      <div class="newsletter-card glass">
+        <h3>Stay Updated</h3>
+        <p>Get exclusive offers & early access to tickets</p>
+        <form id="newsletterForm">
+          <input type="email" placeholder="Your email address" required>
+          <button type="submit">Subscribe <i class="fas fa-arrow-right"></i></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-logo">
+            <i class="fas fa-ticket-alt"></i>
+            <span>TicketWave</span>
+          </div>
+          <p>Experience events like never before. Book tickets for the biggest events worldwide.</p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="events.html">Events</a>
+          <a href="about.html">About Us</a>
+          <a href="contact.html">Contact</a>
+          <a href="faq.html">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="terms.html">Terms of Service</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="cookies.html">Cookie Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <p><i class="fas fa-envelope"></i> support@ticketwave.com</p>
+          <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 TicketWave. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

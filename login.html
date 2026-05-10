@@ -1,0 +1,125 @@
+<!-- frontend/login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - TicketWave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0a0a2a, #1a1a4a);
+    }
+    .auth-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      padding: 3rem;
+      border-radius: 30px;
+      width: 100%;
+      max-width: 450px;
+      border: 1px solid var(--glass-border);
+    }
+    .auth-card h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+    }
+    .btn-auth {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .google-btn {
+      background: rgba(255,255,255,0.1);
+      margin-top: 1rem;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .auth-footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Welcome Back to <span class="gradient-text">TicketWave</span></h2>
+      <form id="loginForm">
+        <div class="input-group">
+          <input type="email" id="email" placeholder="Email address" required>
+        </div>
+        <div class="input-group">
+          <input type="password" id="password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn-auth">Login</button>
+      </form>
+      <button class="btn-auth google-btn" id="googleLogin">
+        <i class="fab fa-google"></i> Continue with Google
+      </button>
+      <div class="auth-footer">
+        <a href="forgot-password.html">Forgot password?</a> | 
+        <a href="signup.html">Create account</a>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          window.location.href = 'index.html';
+        } else {
+          alert(data.error || 'Login failed');
+        }
+      } catch (error) {
+        alert('Network error');
+      }
+    });
+    
+    document.getElementById('googleLogin').addEventListener('click', () => {
+      // Simulate Google login - in production use Google OAuth
+      alert('Google OAuth would redirect here. For demo, please use email/password.');
+    });
+  </script>
+</body>
+</html>

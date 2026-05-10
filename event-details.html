@@ -1,0 +1,220 @@
+<!-- frontend/event-details.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Details - TicketWave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .event-detail-hero {
+      height: 60vh;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 4rem;
+    }
+    .event-detail-hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to top, var(--dark-bg), transparent);
+    }
+    .event-info-overlay {
+      position: relative;
+      z-index: 1;
+    }
+    .ticket-selection {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 2rem;
+    }
+    .seat-map-container {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      margin: 2rem 0;
+    }
+    .countdown-timer {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+    .countdown-block {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 1rem;
+      text-align: center;
+      min-width: 80px;
+    }
+    .countdown-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar same as index -->
+  <nav class="navbar">...</nav>
+  
+  <div id="eventDetail"></div>
+  
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const eventId = new URLSearchParams(window.location.search).get('id');
+    
+    async function loadEventDetails() {
+      if (!eventId) {
+        window.location.href = 'events.html';
+        return;
+      }
+      
+      const response = await fetch(`${API_URL}/events/${eventId}`);
+      const event = await response.json();
+      
+      document.getElementById('eventDetail').innerHTML = `
+        <div class="event-detail-hero" style="background-image: url('${event.bannerImage || 'https://picsum.photos/1920/600'}')">
+          <div class="event-info-overlay">
+            <h1 style="font-size: 3rem;">${event.title}</h1>
+            <p>${event.description}</p>
+            <div class="event-info">
+              <span><i class="fas fa-calendar"></i> ${new Date(event.date).toLocaleString()}</span>
+              <span><i class="fas fa-map-marker-alt"></i> ${event.venue?.name}, ${event.venue?.city}</span>
+              <span><i class="fas fa-tag"></i> ${event.category}</span>
+            </div>
+          </div>
+        </div>
+        <div class="container" style="max-width: 1200px; margin: -50px auto 0; position: relative; z-index: 2;">
+          <div class="ticket-selection">
+            <h2>Select Your Tickets</h2>
+            <div class="countdown-timer" id="countdown"></div>
+            <div class="ticket-tiers">
+              <div class="tier-card">
+                <h3>VIP</h3>
+                <p>$${event.ticketTiers?.vip?.price}</p>
+                <p>Available: ${event.ticketTiers?.vip?.available}</p>
+                <button onclick="selectTier('vip')">Select</button>
+              </div>
+              <div class="tier-card">
+                <h3>Premium</h3>
+                <p>$${event.ticketTiers?.premium?.price}</p>
+                <p>Available: ${event.ticketTiers?.premium?.available}</p>
+                <button onclick="selectTier('premium')">Select</button>
+              </div>
+              <div class="tier-card">
+                <h3>Standard</h3>
+                <p>$${event.ticketTiers?.standard?.price}</p>
+                <p>Available: ${event.ticketTiers?.standard?.available}</p>
+                <button onclick="selectTier('standard')">Select</button>
+              </div>
+            </div>
+            <div id="seatMap" class="seat-map-container"></div>
+            <button class="btn-book" onclick="proceedToBooking()">Proceed to Booking</button>
+          </div>
+        </div>
+      `;
+      
+      initCountdown(event.date);
+      loadSeatMap(event);
+    }
+    
+    function initCountdown(eventDate) {
+      const countdownElement = document.getElementById('countdown');
+      const targetDate = new Date(eventDate);
+      
+      function updateCountdown() {
+        const now = new Date();
+        const diff = targetDate - now;
+        
+        if (diff <= 0) {
+          countdownElement.innerHTML = '<div class="countdown-block"><span class="countdown-number">Event Started!</span></div>';
+          return;
+        }
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (86400000)) / (3600000));
+        const minutes = Math.floor((diff % 3600000) / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        
+        countdownElement.innerHTML = `
+          <div class="countdown-block"><div class="countdown-number">${days}</div><div>Days</div></div>
+          <div class="countdown-block"><div class="countdown-number">${hours}</div><div>Hours</div></div>
+          <div class="countdown-block"><div class="countdown-number">${minutes}</div><div>Mins</div></div>
+          <div class="countdown-block"><div class="countdown-number">${seconds}</div><div>Secs</div></div>
+        `;
+      }
+      
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+    
+    async function loadSeatMap(event) {
+      const response = await fetch(`${API_URL}/events/${eventId}/seats`);
+      const data = await response.json();
+      
+      const seatsByTier = data.seats;
+      const container = document.getElementById('seatMap');
+      container.innerHTML = '';
+      
+      const tiers = ['vip', 'premium', 'standard'];
+      for (const tier of tiers) {
+        const tierSeats = seatsByTier.filter(s => s.tier === tier);
+        container.innerHTML += `<div style="grid-column: span 10;"><strong>${tier.toUpperCase()} Section</strong></div>`;
+        tierSeats.forEach(seat => {
+          const seatDiv = document.createElement('div');
+          seatDiv.className = `seat ${seat.isBooked ? 'booked' : 'available'} ${seat.tier}`;
+          seatDiv.textContent = `${seat.row}${seat.number}`;
+          seatDiv.onclick = () => !seat.isBooked && toggleSeatSelection(seat);
+          container.appendChild(seatDiv);
+        });
+      }
+    }
+    
+    let selectedSeats = [];
+    
+    function toggleSeatSelection(seat) {
+      const index = selectedSeats.findIndex(s => s.seatId === seat._id);
+      if (index > -1) {
+        selectedSeats.splice(index, 1);
+      } else {
+        selectedSeats.push(seat);
+      }
+      updateSeatUI();
+    }
+    
+    function updateSeatUI() {
+      document.querySelectorAll('.seat').forEach(seatDiv => {
+        seatDiv.classList.remove('selected');
+      });
+      selectedSeats.forEach(seat => {
+        const seatDiv = document.querySelector(`.seat:contains("${seat.row}${seat.number}")`);
+        if (seatDiv) seatDiv.classList.add('selected');
+      });
+    }
+    
+    function proceedToBooking() {
+      if (selectedSeats.length === 0) {
+        alert('Please select at least one seat');
+        return;
+      }
+      localStorage.setItem('selectedSeats', JSON.stringify(selectedSeats));
+      localStorage.setItem('bookingEventId', eventId);
+      window.location.href = 'booking.html';
+    }
+    
+    loadEventDetails();
+  </script>
+</body>
+</html>
